@@ -1,0 +1,313 @@
+﻿<Window x:Class="SeaBattle.GameWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:ships="clr-namespace:SeaBattle.Ships"
+            Title="Sea Battle" Height="800" Width="1200"
+            WindowStartupLocation="CenterScreen"
+            WindowState="Maximized"
+            ResizeMode="CanResize"
+            FontFamily="Segoe UI" Icon="/UI/appico.png">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#333"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                    CornerRadius="8"
+                                    Background="{TemplateBinding Background}"
+                                    RenderTransformOrigin="0.5,0.5">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" Opacity="0.3" ShadowDepth="0"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1.02" ScaleY="1.02"/>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="border" Property="Background" Value="#404040"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                            CornerRadius="6"
+                            Background="{TemplateBinding Background}">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Image">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        </Style>
+
+        <LinearGradientBrush x:Key="WindowBackground" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0F0F0F" Offset="0"/>
+            <GradientStop Color="#1A1A1A" Offset="1"/>
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="PanelBackground" Color="#2A2A2A"/>
+
+        <Style x:Key="CircularProgressBar" TargetType="ProgressBar">
+            <Setter Property="Foreground" Value="#FF2D87D8"/>
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Ellipse Stroke="{TemplateBinding Background}" 
+                                 StrokeThickness="4"/>
+                            <Ellipse x:Name="PART_Indicator"
+                                 Stroke="{TemplateBinding Foreground}"
+                                 StrokeThickness="4"
+                                 StrokeDashCap="Round"
+                                 RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90"/>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <TextBlock Foreground="White" 
+                                FontSize="16"
+                                FontWeight="Bold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DropShadowEffect x:Key="DropShadowEffect" 
+                 BlurRadius="8" 
+                 ShadowDepth="0" 
+                 Color="Black" 
+                 Opacity="0.7"/>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                            From="0" To="1" Duration="0:0:2"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Window.Background>
+        <StaticResource ResourceKey="WindowBackground"/>
+    </Window.Background>
+
+    <Grid x:Name="MainGrid" Margin="16" SizeChanged="Grid_SizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+                <TextBlock x:Name="OpponentStatus" 
+                    Text="Enemy: " 
+                    FontSize="16"
+                    Foreground="White"
+                    VerticalAlignment="Center"/>
+                <TextBlock x:Name="OpponentName"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    VerticalAlignment="Center"
+                    Margin="5 0 0 0"/>
+            </StackPanel>
+
+            <Border Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3"
+                Background="{StaticResource PanelBackground}"
+                CornerRadius="12"
+                Padding="12"
+                Margin="0,0,0,8"
+                HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar x:Name="TimerProgress" 
+                        Style="{StaticResource CircularProgressBar}"
+                        Minimum="0" Maximum="30" Value="30"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" Margin="10">
+                <TextBlock Text="You: " 
+                    FontSize="16"
+                    Foreground="White"
+                    VerticalAlignment="Center"/>
+                <TextBlock x:Name="PlayerName"
+                    Text="{Binding Username}"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Foreground="Green"
+                    VerticalAlignment="Center"
+                    Margin="5 0 0 0"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Column="0" Grid.Row="1" Grid.RowSpan="2"
+            Background="{StaticResource PanelBackground}"
+            CornerRadius="12"
+            Padding="12"
+            Margin="0,0,8,0"
+            Width="200">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="ShipPanel"/>
+                </ScrollViewer>
+
+                <TextBlock x:Name="ReturnTimerText"
+                    Text="Returning in 30s"
+                    Foreground="#FFD86363"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,8,0,0"
+                    Visibility="Collapsed"
+                    Effect="{StaticResource DropShadowEffect}"/>
+
+                <TextBlock x:Name="readinessStatus"
+                    Grid.Row="1"
+                    Margin="10"
+                    FontSize="16"
+                    Foreground="White"
+                    Text="Ready: 0/2"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Grid.Row="1"
+            Background="{StaticResource PanelBackground}"
+            CornerRadius="12"
+            Padding="8"
+            Margin="0,0,4,0">
+            <UniformGrid x:Name="MyGrid" 
+                Rows="10" Columns="10" 
+                AllowDrop="True"
+                Drop="MyGrid_Drop"
+                DragOver="MyGrid_DragOver"/>
+        </Border>
+
+        <Border Grid.Column="2" Grid.Row="1"
+            Background="{StaticResource PanelBackground}"
+            CornerRadius="12"
+            Padding="8"
+            Margin="4,0,0,0">
+            <UniformGrid x:Name="EnemyGrid" 
+                Rows="10" Columns="10"/>
+        </Border>
+
+        <Border Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="2"
+            Background="{StaticResource PanelBackground}"
+            CornerRadius="0,0,12,12"
+            Padding="12"
+            Margin="0,8,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="150"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ListBox x:Name="ChatList"
+                     Grid.Row="0"
+                     Background="#1AFFFFFF"
+                     BorderThickness="0"
+                     Foreground="White"
+                     FontSize="13"
+                     Margin="0,0,0,8"/>
+
+                <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="ChatBox"
+                        Grid.Column="0"
+                        Style="{StaticResource {x:Type TextBox}}"
+                        Margin="0,0,12,0"
+                        HorizontalAlignment="Stretch"
+                        KeyDown="ChatBox_KeyDown"/>
+
+                    <Button Content="Send"
+                        Grid.Column="1"
+                        Width="120"
+                        Click="Send_Click" Margin="4,0,4,0"/>
+
+                    <Button Content="Exit"
+                        Grid.Column="2"
+                        Width="120"
+                        Click="ExitButton_Click"
+                        Margin="4,0,4,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Canvas x:Name="OverlayCanvas"
+            Panel.ZIndex="1000"
+            Background="Transparent"
+            IsHitTestVisible="False" Grid.ColumnSpan="3" Grid.RowSpan="2" Margin="0,0,0,10"/>
+    </Grid>
+</Window>
